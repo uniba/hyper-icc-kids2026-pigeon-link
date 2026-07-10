@@ -1,0 +1,10 @@
+{
+  "name": "@circuitlab/pigeon-link-kids2026",
+  "version": "0.3.0-kids2026.2",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/mod.js"
+  },
+  "main": "./dist/mod.js"
+}

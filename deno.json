@@ -1,16 +1,17 @@
 {
   "name": "@circuitlab/pigeon-link-kids2026",
-  "version": "0.3.0-kids2026.1",
+  "version": "0.3.0-kids2026.2",
   "license": "MIT",
   "exports": "./mod.ts",
   "fmt": {
     "singleQuote": false,
     "semiColons": true
   },
-  "lint": {
-  },
+  "lint": {},
   "imports": {
     "@akisoqls/random-string": "jsr:@akisoqls/random-string@^0.1.1"
+  },
+  "tasks": {
+    "dist": "deno bundle -o dist/mod.js mod.ts"
   }
 }
-

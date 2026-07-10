@@ -11,6 +11,27 @@ All notable changes to this project will be documented in this file.
 > is `decision-2026-07-10-pigeon-fork` in
 > `uniba/hyper-icc-kids2026-mikan-tree-prototype`.
 
+## [0.3.0-kids2026.2] - 2026-07-10
+
+### Added
+
+- `package.json` and a committed `dist/mod.js` (one ESM file, `deno task dist`),
+  so pnpm can install this fork as a git dependency:
+
+  ```jsonc
+  "@circuitlab/pigeon-link": "github:uniba/hyper-icc-kids2026-pigeon-link#<sha>"
+  ```
+
+  Canary's rollup has no TypeScript plugin — the JSR npm shim used to hand it
+  compiled JS, and without a registry someone has to keep doing that. A
+  committed artifact is boring and deterministic; a `prepare` build script would
+  run a TS toolchain inside every `pnpm install`, including a deploy runner
+  already tight enough on disk to need a free-space step. **If you edit any
+  `.ts` here, re-run `deno task dist` and commit the result** — the bundle logs
+  its version on construction, so a stale one identifies itself.
+
+  Dropped when this goes back upstream; upstream publishes through JSR.
+
 ## [0.3.0-kids2026.1] - 2026-07-10
 
 ### Fixed

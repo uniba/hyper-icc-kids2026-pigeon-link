@@ -46,7 +46,7 @@ class Pigeon {
   private receiveBinaryMap: Map<unknown, EventListener> = new Map();
 
   constructor(pigeonOptions: PigeonOptions) {
-    console.log("pigeon link v0.3.0-kids2026.1");
+    console.log("pigeon link v0.3.0-kids2026.2");
     this.options = pigeonOptions;
     const ar = pigeonOptions.autoReconnect;
     if (!ar) {
