@@ -190,10 +190,16 @@ observe the `disconnect` event.
 pigeon.close();
 ```
 
-With `autoReconnect` enabled, an ordinary close — including a clean close
-initiated by the peer — does **not** reconnect; only an unclean drop (network
-error, etc.) does. `close()` additionally cancels any pending reconnect attempt,
-so it is the way to stop the reconnect loop without discarding the instance.
+With `autoReconnect` enabled, every close reconnects **except** one this instance
+asked for. That includes a clean close initiated by the peer: Pigeon Room closes
+a peer that has been silent for 75 s with a bare `socket.close()`, and a
+long-lived subscriber must come back from it. `close()` additionally cancels any
+pending reconnect attempt, so it is the way to stop the reconnect loop without
+discarding the instance.
+
+> Upstream `@circuitlab/pigeon-link` does not reconnect after a peer's clean
+> close ([#7](https://github.com/uniba/pigeon-link/pull/7)). This fork does. See
+> the CHANGELOG.
 
 ## `reopen()`
 

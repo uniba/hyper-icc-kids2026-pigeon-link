@@ -1,6 +1,6 @@
 {
-  "name": "@circuitlab/pigeon-link",
-  "version": "0.3.0",
+  "name": "@circuitlab/pigeon-link-kids2026",
+  "version": "0.3.0-kids2026.1",
   "license": "MIT",
   "exports": "./mod.ts",
   "fmt": {

@@ -46,7 +46,7 @@ class Pigeon {
   private receiveBinaryMap: Map<unknown, EventListener> = new Map();
 
   constructor(pigeonOptions: PigeonOptions) {
-    console.log("pigeon link v0.3.0");
+    console.log("pigeon link v0.3.0-kids2026.1");
     this.options = pigeonOptions;
     const ar = pigeonOptions.autoReconnect;
     if (!ar) {
@@ -146,15 +146,19 @@ class Pigeon {
           },
         }),
       );
-      // Do not reconnect when the close was deliberate: either this instance
-      // called `close()`, or the peer closed the connection cleanly. The
+      // Do not reconnect when this instance called `close()`. The
       // `intentionalClose` flag also covers a connecting socket aborted by
       // `close()`, which surfaces as `wasClean === false`.
       if (this.intentionalClose) {
         this.intentionalClose = false;
         return;
       }
-      if (e.wasClean) return;
+      // A clean close made by the PEER is not a reason to stay down. Pigeon Room
+      // sweeps every 30 s and closes any peer that has been silent for 75 s with
+      // a bare `socket.close()`, which the browser delivers as `code: 1005,
+      // wasClean: true`. A long-lived subscriber — a venue screen left running
+      // for five weeks — is exactly the peer that goes quiet, and it must come
+      // back. Only the side that decided to leave knows the close was final.
       this.scheduleReconnect();
     }, { signal });
 

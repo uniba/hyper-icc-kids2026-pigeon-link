@@ -3,6 +3,9 @@ import { Pigeon } from "./mod.ts";
 // Pigeon builds its socket with a bare `new WebSocket(url)`, so a stand-in on
 // the global is all it takes to drive it. Only the surface Pigeon touches is
 // implemented; EventTarget supplies `addEventListener` and its `signal` option.
+/** Every socket Pigeon builds, in order. A reconnect is a second entry. */
+let built: FakeWebSocket[] = [];
+
 class FakeWebSocket extends EventTarget {
   static readonly CONNECTING = 0;
   static readonly OPEN = 1;
@@ -15,6 +18,7 @@ class FakeWebSocket extends EventTarget {
 
   constructor(readonly url: string) {
     super();
+    built.push(this);
   }
 
   send(data: unknown): void {
@@ -33,11 +37,15 @@ function withFakeSocket(
   return async () => {
     const realWebSocket = globalThis.WebSocket;
     globalThis.WebSocket = FakeWebSocket as unknown as typeof WebSocket;
+    built = [];
     let pigeon: Pigeon | undefined;
     try {
+      // `autoReconnect` is opt-in, and every long-lived subscriber in this
+      // exhibition opts in. Reconnect behaviour is meaningless without it.
       pigeon = new Pigeon({
         baseUrl: "wss://example.test/pigeon",
         address: "a",
+        autoReconnect: true,
       });
       await run(pigeon, pigeon.socket as unknown as FakeWebSocket);
     } finally {
@@ -153,6 +161,47 @@ Deno.test(
     if (errors.length !== 1) {
       throw new Error(
         `want exactly one malformed-message error, got ${errors.length}`,
+      );
+    }
+  }),
+);
+
+/** Pigeon Room sweeps every 30 s and closes a peer silent for 75 s with a bare
+ *  `socket.close()`. The browser delivers that as `code: 1005, wasClean: true`. */
+const peerCleanClose = () =>
+  new CloseEvent("close", { code: 1005, reason: "", wasClean: true });
+
+/** `RECONNECT_INITIAL_DELAY` is 500 ms; give the timer room to fire. */
+const afterFirstBackoff = () =>
+  new Promise((resolve) => setTimeout(resolve, 700));
+
+Deno.test(
+  "a clean close made by the peer reconnects",
+  withFakeSocket(async (_pigeon, socket) => {
+    socket.readyState = FakeWebSocket.CLOSED;
+    socket.dispatchEvent(peerCleanClose());
+    await afterFirstBackoff();
+
+    if (built.length !== 2) {
+      throw new Error(
+        `built ${built.length} socket(s) after a peer's clean close, want 2 ` +
+          "(a venue screen swept for silence must come back)",
+      );
+    }
+  }),
+);
+
+Deno.test(
+  "a close this instance asked for stays closed",
+  withFakeSocket(async (pigeon, socket) => {
+    pigeon.close();
+    socket.dispatchEvent(peerCleanClose());
+    await afterFirstBackoff();
+
+    if (built.length !== 1) {
+      throw new Error(
+        `built ${built.length} socket(s) after close(), want 1 ` +
+          "(only the side that decided to leave knows the close was final)",
       );
     }
   }),

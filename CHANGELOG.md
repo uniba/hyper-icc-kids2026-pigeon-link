@@ -2,9 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+> **This is the exhibition fork.** `uniba/hyper-icc-kids2026-pigeon-link`,
+> branch `kids2026`, published as `@circuitlab/pigeon-link-kids2026`. It exists
+> because ICC Kids 2026「みかんの木」runs six screens unattended for five weeks
+> (2026-07-25 – 08-30) and cannot wait on upstream review. Every delta below is
+> meant to go back to `uniba/pigeon-link` after the run, with the exhibition as
+> its evidence. Do not let this fork drift into a permanent home: the decision
+> is `decision-2026-07-10-pigeon-fork` in
+> `uniba/hyper-icc-kids2026-mikan-tree-prototype`.
+
+## [0.3.0-kids2026.1] - 2026-07-10
 
 ### Fixed
+
+- A clean close made by the **peer** no longer keeps the client down. Pigeon
+  Room sweeps every 30 s and closes any peer silent for 75 s with a bare
+  `socket.close()`, which a browser delivers as `code: 1005, wasClean: true` —
+  and `close`'s `if (e.wasClean) return` meant `scheduleReconnect()` was never
+  called. `autoReconnect: true` did not help: the client had not given up, it
+  had never tried. A venue screen is exactly the peer that goes quiet, and it
+  must come back. Only the side that decided to leave (`intentionalClose`) knows
+  a close is final. Upstream carries the opposite behaviour deliberately
+  ([#7](https://github.com/uniba/pigeon-link/pull/7)) — correct for a
+  short-lived tab, wrong for a screen left running for five weeks — so this
+  should return upstream as an option rather than a reversal.
 
 - Binary frames no longer take the malformed-message path. They were run through
   `JSON.parse`, which throws, so every one of them produced a
